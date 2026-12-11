@@ -74,9 +74,11 @@ On a branch from `dev` (`ci/release`):
    | Claude Code plugin | `for f in plugins/*/.claude-plugin/plugin.json; do jq --arg v ${nextRelease.version} '.version = $v' $f > $f.tmp && mv $f.tmp $f; done` | `plugins/*/.claude-plugin/plugin.json` |
    | A root `VERSION` file read by every stack (lockstep app) | `echo ${nextRelease.version} > VERSION` | `VERSION` |
 
+   If the project's version is still `0.x`, add `"releaseRules": [{ "breaking": true, "release": "minor" }]` to the commit analyzer's options, so a breaking change doesn't jump to `1.0.0` (see [releasing](../../handbook/releasing.md#projects-below-10)).
+
    The commands run on the Ubuntu runner, not on the user's machine. Inside the JSON string, escape backslashes and double quotes (`\;` becomes `\\;`, `"` becomes `\"`). `VERSION_FILES` is replaced by one array entry per file or glob.
 2. [`templates/release.yml`](templates/release.yml) → `.github/workflows/release.yml`. For stage 3 alone, **delete the `publish` job** (and the `workflow_dispatch` trigger with it).
-3. [`templates/release-preview.yml`](templates/release-preview.yml) → `.github/workflows/release-preview.yml`, unchanged.
+3. [`templates/release-preview.yml`](templates/release-preview.yml) → `.github/workflows/release-preview.yml`, unchanged. For a `0.x` project with the rule above, change `bump=major` to `bump=minor` on the breaking-change line, so the preview agrees with the bot.
 
 ### 4. The release bot (once per GitHub account)
 
