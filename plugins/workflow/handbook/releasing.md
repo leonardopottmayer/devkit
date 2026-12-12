@@ -80,7 +80,20 @@ A hotfix pull request merged into `main` triggers the same bot: a patch version 
 
 ## Projects below 1.0
 
-semantic-release doesn't give `0.x` versions special treatment: a breaking change on `0.4.0` goes straight to `1.0.0`. While a project is in `0.x` and not ready for `1.0.0`, describe breaking changes in the commit body without the `!` marker; they'll be released as a minor version. When you decide it's time for `1.0.0`, mark the next breaking change properly.
+semantic-release doesn't give `0.x` versions special treatment: a breaking change on `0.4.0` goes straight to `1.0.0`. Semantic versioning allows anything to change in `0.x`, so while a project isn't ready for `1.0.0`, a breaking change releases a **minor** version instead:
+
+- `.releaserc.json` maps breaking changes to minor in the commit analyzer:
+
+  ```json
+  ["@semantic-release/commit-analyzer", {
+    "preset": "conventionalcommits",
+    "releaseRules": [{ "breaking": true, "release": "minor" }]
+  }]
+  ```
+
+- the release preview computes the same: a breaking change gives `bump=minor`.
+
+Keep marking breaking changes with `!` or `BREAKING CHANGE:` as usual: the changelog still lists them in their own section, and the history stays honest. When you decide it's time for `1.0.0`, remove the rule from both files; the next breaking change releases `1.0.0`.
 
 ## Adopting it in an existing project
 
